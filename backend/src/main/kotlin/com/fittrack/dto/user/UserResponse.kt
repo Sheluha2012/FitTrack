@@ -1,4 +1,7 @@
 package com.fittrack.dto.user
 
-class UserResponse {
-}
+data class UserResponse(
+    val id: Long,
+    val email: String,
+    val displayName: String
+)

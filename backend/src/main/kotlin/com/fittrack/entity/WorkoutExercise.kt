@@ -8,7 +8,7 @@ import java.math.BigDecimal
     name = "workout_exercises",
     uniqueConstraints = [
         UniqueConstraint(
-            name = "uq_workout_exercises_position",
+            name = "uq_workout_position",
             columnNames = ["workout_id", "position"]
         )
     ]
@@ -33,11 +33,11 @@ class WorkoutExercise(
     @Column(name = "target_sets", nullable = false)
     var targetSets: Int = 3,
 
-    @Column(name = "target_reps_min", nullable = false)
-    var targetRepsMin: Int = 8,
+    @Column(name = "target_reps_min")
+    var targetRepsMin: Int? = null,
 
-    @Column(name = "target_reps_max", nullable = false)
-    var targetRepsMax: Int = 12,
+    @Column(name = "target_reps_max")
+    var targetRepsMax: Int? = null,
 
     @Column(name = "target_weight_kg", precision = 7, scale = 2)
     var targetWeightKg: BigDecimal? = null

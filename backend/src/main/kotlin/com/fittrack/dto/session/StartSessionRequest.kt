@@ -1,4 +1,6 @@
 package com.fittrack.dto.session
 
-class StartSessionRequest {
-}
+data class StartSessionRequest(
+    val workoutId: Long? = null,
+    val notes: String? = null
+)
