@@ -40,3 +40,10 @@ export async function getCurrentUser(): Promise<AuthUser> {
   const response = await api.get<AuthUser>('/users/me')
   return response.data
 }
+
+export async function updateCurrentUser(
+  data: { displayName: string },
+): Promise<AuthUser> {
+  const response = await api.put<AuthUser>('/users/me', data)
+  return response.data
+}

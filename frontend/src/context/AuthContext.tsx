@@ -9,6 +9,7 @@ import {
 import {
   loginRequest,
   getCurrentUser,
+  updateCurrentUser,
   type AuthUser,
   type LoginRequest,
 } from '../api/auth'
@@ -19,6 +20,7 @@ interface AuthContextType {
   isAuthenticated: boolean
   login: (data: LoginRequest) => Promise<void>
   logout: () => void
+  updateUser: (data: { displayName: string }) => Promise<void>
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
@@ -56,6 +58,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     })
   }
 
+  async function updateUser(data: { displayName: string }) {
+    const updatedUser = await updateCurrentUser(data)
+    setUser(updatedUser)
+  }
+
   function logout() {
     localStorage.removeItem('fittrack_token')
     setUser(null)
@@ -69,6 +76,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isAuthenticated: user !== null,
         login,
         logout,
+        updateUser,
       }}
     >
       {children}

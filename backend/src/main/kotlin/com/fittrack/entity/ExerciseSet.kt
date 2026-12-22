@@ -23,8 +23,8 @@ class ExerciseSet(
     @Column(name = "set_number", nullable = false)
     var setNumber: Int = 1,
 
-    @Column(name = "weight_kg", precision = 7, scale = 2)
-    var weightKg: BigDecimal? = null,
+    @Column(name = "weight_kg", nullable = false, precision = 7, scale = 2)
+    var weightKg: BigDecimal = BigDecimal.ZERO,
 
     @Column(nullable = false)
     var reps: Int = 0,

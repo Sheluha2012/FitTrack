@@ -4,6 +4,12 @@ import ProtectedRoute from './components/ProtectedRoute'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import DashboardPage from './pages/DashboardPage'
+import ExercisesPage from './pages/ExercisesPage'
+import WorkoutsPage from './pages/WorkoutsPage'
+import SessionsPage from './pages/SessionsPage'
+import GoalsPage from './pages/GoalsPage'
+import BodyMetricsPage from "./pages/BodyMetricsPage"
+import ProfilePage from './pages/ProfilePage'
 import './App.css'
 
 function App() {
@@ -16,6 +22,12 @@ function App() {
 
           <Route element={<ProtectedRoute />}>
             <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/exercises" element={<ExercisesPage />} />
+            <Route path="/workouts" element={<WorkoutsPage />} />
+            <Route path="/sessions" element={<SessionsPage />} />
+            <Route path="/goals" element={<GoalsPage />} />
+            <Route path="/body-metrics" element={<BodyMetricsPage />} />
+            <Route path="/profile" element={<ProfilePage />} />
           </Route>
 
           <Route path="/" element={<Navigate to="/dashboard" replace />} />

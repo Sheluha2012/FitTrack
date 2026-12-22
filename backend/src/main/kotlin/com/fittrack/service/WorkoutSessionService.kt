@@ -17,6 +17,7 @@ import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.server.ResponseStatusException
+import java.math.BigDecimal
 import java.time.Instant
 
 @Service
@@ -137,7 +138,7 @@ class WorkoutSessionService(
             exercise = exercise,
             setNumber = request.setNumber,
             reps = request.reps,
-            weightKg = request.weightKg,
+            weightKg = request.weightKg ?: BigDecimal.ZERO,
             completed = request.completed
         )
 
@@ -180,7 +181,7 @@ class WorkoutSessionService(
 
         set.setNumber = request.setNumber
         set.reps = request.reps
-        set.weightKg = request.weightKg
+        set.weightKg = request.weightKg ?: BigDecimal.ZERO
         set.completed = request.completed
 
         return exerciseSetRepository.save(set).toResponse()
