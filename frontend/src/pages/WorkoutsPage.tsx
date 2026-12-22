@@ -12,6 +12,7 @@ import {
   type WorkoutRequest,
   type WorkoutResponse,
 } from '../api/workouts'
+import { useConfirm } from '../context/ConfirmContext'
 
 interface ExerciseDraft {
   exerciseId: string
@@ -28,6 +29,15 @@ const emptyExercise = (): ExerciseDraft => ({
   targetRepsMax: '12',
   targetWeightKg: '',
 })
+
+function plural(n: number, one: string, few: string, many: string): string {
+  const abs = Math.abs(n) % 100
+  const last = abs % 10
+  if (abs >= 11 && abs <= 19) return many
+  if (last === 1) return one
+  if (last >= 2 && last <= 4) return few
+  return many
+}
 
 export default function WorkoutsPage() {
   const [workouts, setWorkouts] = useState<WorkoutResponse[]>([])
@@ -67,6 +77,12 @@ export default function WorkoutsPage() {
     void loadData()
   }, [])
 
+  useEffect(() => {
+    if (!success) return
+    const id = window.setTimeout(() => setSuccess(''), 3000)
+    return () => window.clearTimeout(id)
+  }, [success])
+
   function resetForm() {
     setName('')
     setDescription('')
@@ -96,15 +112,18 @@ export default function WorkoutsPage() {
         ? workout.exercises.map((exercise) => ({
             exerciseId: String(exercise.exerciseId),
             targetSets: String(exercise.targetSets),
-            targetRepsMin: exercise.targetRepsMin == null
-              ? ''
-              : String(exercise.targetRepsMin),
-            targetRepsMax: exercise.targetRepsMax == null
-              ? ''
-              : String(exercise.targetRepsMax),
-            targetWeightKg: exercise.targetWeightKg == null
-              ? ''
-              : String(exercise.targetWeightKg),
+            targetRepsMin:
+              exercise.targetRepsMin == null
+                ? ''
+                : String(exercise.targetRepsMin),
+            targetRepsMax:
+              exercise.targetRepsMax == null
+                ? ''
+                : String(exercise.targetRepsMax),
+            targetWeightKg:
+              exercise.targetWeightKg == null
+                ? ''
+                : String(exercise.targetWeightKg),
           }))
         : [emptyExercise()],
     )
@@ -160,7 +179,9 @@ export default function WorkoutsPage() {
 
     const selected = exerciseDrafts.filter((draft) => draft.exerciseId !== '')
     if (selected.length !== exerciseDrafts.length) {
-      setError('Выберите упражнение во всех добавленных строках или удалите пустые.')
+      setError(
+        'Выберите упражнение во всех добавленных строках или удалите пустые.',
+      )
       return
     }
 
@@ -202,14 +223,24 @@ export default function WorkoutsPage() {
       const updated = await getWorkouts()
       setWorkouts(updated)
     } catch {
-      setError('Не удалось сохранить тренировку. Проверьте данные и попробуйте снова.')
+      setError(
+        'Не удалось сохранить тренировку. Проверьте данные и попробуйте снова.',
+      )
     } finally {
       setIsSaving(false)
     }
   }
+  
+  const confirm = useConfirm()
 
   async function handleDelete(id: number) {
-    if (!window.confirm('Удалить эту тренировку?')) return
+    const confirmed = await confirm({
+      title: 'Удалить тренировку?',
+      message: 'План тренировки будет удалён из вашей библиотеки.',
+      confirmText: 'Удалить',
+      tone: 'danger',
+    })
+    if (!confirmed) return
 
     setError('')
     setSuccess('')
@@ -227,23 +258,24 @@ export default function WorkoutsPage() {
   return (
     <AppLayout title="Тренировки">
       <div className="workouts-page">
-        <div className="workout-page-toolbar">
-          <div>
-            <p className="eyebrow">YOUR TRAINING PLANS</p>
-            <p className="workouts-subtitle">
-              Создавайте планы и настраивайте упражнения.
-            </p>
+        <section className="module-toolbar">
+          <div className="module-toolbar-info">
+            <p>Создавайте планы и настраивайте упражнения.</p>
+            <span className="exercises-count-badge">
+              {workouts.length}{' '}
+              {plural(workouts.length, 'план', 'плана', 'планов')}
+            </span>
           </div>
 
           <button
             type="button"
-            className="primary-button workout-add-button"
+            className="primary-button module-add-button"
             onClick={openCreateForm}
           >
             <Plus size={18} />
             Новая тренировка
           </button>
-        </div>
+        </section>
 
         {error && <div className="form-error workout-message">{error}</div>}
         {success && <div className="workout-success">{success}</div>}
@@ -251,13 +283,17 @@ export default function WorkoutsPage() {
         {isFormOpen && (
           <section className="workout-form-card">
             <div className="workout-form-heading">
-              <div>
-                <p className="eyebrow">
-                  {editingId === null ? 'NEW PLAN' : 'EDIT PLAN'}
-                </p>
-                <h2>{editingId === null ? 'Создать тренировку' : 'Редактировать тренировку'}</h2>
-              </div>
-              <button className="icon-button" type="button" onClick={resetForm} aria-label="Закрыть">
+              <h2>
+                {editingId === null
+                  ? 'Создать тренировку'
+                  : 'Редактировать тренировку'}
+              </h2>
+              <button
+                className="icon-button"
+                type="button"
+                onClick={resetForm}
+                aria-label="Закрыть"
+              >
                 <X size={20} />
               </button>
             </div>
@@ -289,7 +325,12 @@ export default function WorkoutsPage() {
                 <button
                   type="button"
                   className="secondary-button"
-                  onClick={() => setExerciseDrafts((current) => [...current, emptyExercise()])}
+                  onClick={() =>
+                    setExerciseDrafts((current) => [
+                      ...current,
+                      emptyExercise(),
+                    ])
+                  }
                 >
                   <Plus size={16} /> Добавить
                 </button>
@@ -318,7 +359,9 @@ export default function WorkoutsPage() {
                     id={`exercise-${index}`}
                     className="workout-input"
                     value={draft.exerciseId}
-                    onChange={(event) => updateDraft(index, 'exerciseId', event.target.value)}
+                    onChange={(event) =>
+                      updateDraft(index, 'exerciseId', event.target.value)
+                    }
                     required
                   >
                     <option value="">Выберите упражнение</option>
@@ -338,30 +381,48 @@ export default function WorkoutsPage() {
                         type="number"
                         min="1"
                         value={draft.targetSets}
-                        onChange={(event) => updateDraft(index, 'targetSets', event.target.value)}
+                        onChange={(event) =>
+                          updateDraft(index, 'targetSets', event.target.value)
+                        }
                         required
                       />
                     </div>
                     <div>
-                      <label htmlFor={`reps-min-${index}`}>Повторения от</label>
+                      <label htmlFor={`reps-min-${index}`}>
+                        Повторения от
+                      </label>
                       <input
                         id={`reps-min-${index}`}
                         className="workout-input"
                         type="number"
                         min="1"
                         value={draft.targetRepsMin}
-                        onChange={(event) => updateDraft(index, 'targetRepsMin', event.target.value)}
+                        onChange={(event) =>
+                          updateDraft(
+                            index,
+                            'targetRepsMin',
+                            event.target.value,
+                          )
+                        }
                       />
                     </div>
                     <div>
-                      <label htmlFor={`reps-max-${index}`}>Повторения до</label>
+                      <label htmlFor={`reps-max-${index}`}>
+                        Повторения до
+                      </label>
                       <input
                         id={`reps-max-${index}`}
                         className="workout-input"
                         type="number"
                         min="1"
                         value={draft.targetRepsMax}
-                        onChange={(event) => updateDraft(index, 'targetRepsMax', event.target.value)}
+                        onChange={(event) =>
+                          updateDraft(
+                            index,
+                            'targetRepsMax',
+                            event.target.value,
+                          )
+                        }
                       />
                     </div>
                     <div>
@@ -373,7 +434,13 @@ export default function WorkoutsPage() {
                         min="0"
                         step="0.01"
                         value={draft.targetWeightKg}
-                        onChange={(event) => updateDraft(index, 'targetWeightKg', event.target.value)}
+                        onChange={(event) =>
+                          updateDraft(
+                            index,
+                            'targetWeightKg',
+                            event.target.value,
+                          )
+                        }
                         placeholder="Без веса"
                       />
                     </div>
@@ -383,12 +450,17 @@ export default function WorkoutsPage() {
 
               {availableExercises.length === 0 && (
                 <p className="workout-hint">
-                  В библиотеке пока нет упражнений. Сначала добавьте их в разделе Exercises.
+                  В библиотеке пока нет упражнений. Сначала добавьте их в
+                  разделе «Упражнения».
                 </p>
               )}
 
               <div className="workout-form-actions">
-                <button type="button" className="secondary-button" onClick={resetForm}>
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={resetForm}
+                >
                   Отмена
                 </button>
                 <button
@@ -403,12 +475,7 @@ export default function WorkoutsPage() {
           </section>
         )}
 
-        <section className="workout-list-section">
-          <div className="workout-list-heading">
-            <h2>Мои тренировки</h2>
-            <span>{workouts.length} планов</span>
-          </div>
-
+        <section>
           {isLoading ? (
             <div className="workout-empty">Загрузка тренировок...</div>
           ) : workouts.length === 0 ? (
@@ -416,7 +483,11 @@ export default function WorkoutsPage() {
               <Activity size={34} />
               <h3>Пока нет тренировок</h3>
               <p>Создайте первый план и добавьте в него упражнения.</p>
-              <button className="secondary-button" onClick={openCreateForm}>
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={openCreateForm}
+              >
                 <Plus size={16} /> Создать тренировку
               </button>
             </div>
@@ -425,9 +496,12 @@ export default function WorkoutsPage() {
               {workouts.map((workout) => (
                 <article className="workout-card" key={workout.id}>
                   <div className="workout-card-top">
-                    <div className="card-icon green"><Activity /></div>
+                    <div className="card-icon green">
+                      <Activity />
+                    </div>
                     <div className="workout-card-actions">
                       <button
+                        type="button"
                         className="icon-button"
                         onClick={() => openEditForm(workout)}
                         aria-label="Редактировать"
@@ -435,6 +509,7 @@ export default function WorkoutsPage() {
                         <Pencil size={17} />
                       </button>
                       <button
+                        type="button"
                         className="icon-button danger"
                         onClick={() => void handleDelete(workout.id)}
                         aria-label="Удалить"
@@ -448,7 +523,13 @@ export default function WorkoutsPage() {
                   {workout.description && <p>{workout.description}</p>}
 
                   <div className="workout-card-meta">
-                    {workout.exercises.length} упражнений
+                    {workout.exercises.length}{' '}
+                    {plural(
+                      workout.exercises.length,
+                      'упражнение',
+                      'упражнения',
+                      'упражнений',
+                    )}
                   </div>
 
                   {workout.exercises.length > 0 && (
@@ -463,7 +544,8 @@ export default function WorkoutsPage() {
                               <small>{exercise.muscleGroup}</small>
                             </span>
                             <span className="workout-prescription">
-                              {exercise.targetSets} × {exercise.targetRepsMin ?? '—'}
+                              {exercise.targetSets} ×{' '}
+                              {exercise.targetRepsMin ?? '—'}
                               {exercise.targetRepsMax != null &&
                               exercise.targetRepsMax !== exercise.targetRepsMin
                                 ? `–${exercise.targetRepsMax}`

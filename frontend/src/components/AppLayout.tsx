@@ -3,9 +3,10 @@ import {
   Dumbbell,
   LayoutDashboard,
   LogOut,
+  Play,
   Target,
   Weight,
-  UserRound
+  UserRound,
 } from 'lucide-react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
@@ -25,12 +26,12 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
   }
 
   const links = [
-    { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { to: '/exercises', label: 'Exercises', icon: Dumbbell },
-    { to: '/workouts', label: 'Workouts', icon: Activity },
-    { to: '/sessions', label: 'Active session', icon: Activity },
-    { to: '/goals', label: 'Goals', icon: Target },
-    { to: '/body-metrics', label: 'Body metrics', icon: Weight },
+    { to: '/dashboard', label: 'Обзор', icon: LayoutDashboard },
+    { to: '/exercises', label: 'Упражнения', icon: Dumbbell },
+    { to: '/workouts', label: 'Тренировки', icon: Activity },
+    { to: '/sessions', label: 'Активная сессия', icon: Play },
+    { to: '/goals', label: 'Цели', icon: Target },
+    { to: '/body-metrics', label: 'Замеры тела', icon: Weight },
   ]
 
   return (
@@ -38,7 +39,7 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
       <aside className="sidebar">
         <div className="brand sidebar-brand">
           <span className="brand-icon">
-            <Activity size={25} />
+            <Activity size={19} />
           </span>
           <span>FitTrack</span>
         </div>
@@ -52,7 +53,7 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
                 `nav-item${isActive ? ' active' : ''}`
               }
             >
-              <Icon size={19} />
+              <Icon size={18} />
               {label}
             </NavLink>
           ))}
@@ -60,14 +61,13 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
 
         <button className="logout-button" onClick={handleLogout}>
           <LogOut size={18} />
-          Sign out
+          Выйти
         </button>
       </aside>
 
       <main className="dashboard-main">
         <header className="dashboard-header">
           <div>
-            <p className="eyebrow">YOUR FITNESS SPACE</p>
             <h1>{title}</h1>
           </div>
 
@@ -79,7 +79,9 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
               title="Открыть профиль"
               aria-label="Открыть профиль"
             >
-              {user?.displayName?.charAt(0).toUpperCase() || <UserRound size={20} />}
+              {user?.displayName?.charAt(0).toUpperCase() || (
+                <UserRound size={18} />
+              )}
             </button>
 
             <div>

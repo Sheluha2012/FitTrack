@@ -26,7 +26,7 @@ export default function RegisterPage() {
     try {
       await registerRequest({ displayName, email, password })
       navigate('/login', {
-        state: { message: 'Account created! You can now sign in.' },
+        state: { message: 'Аккаунт создан! Теперь можно войти.' },
       })
     } catch (err: unknown) {
       if (
@@ -38,9 +38,9 @@ export default function RegisterPage() {
         'status' in err.response &&
         err.response.status === 409
       ) {
-        setError('An account with this email already exists.')
+        setError('Аккаунт с таким email уже существует.')
       } else {
-        setError('Registration failed. Please check your information.')
+        setError('Не удалось зарегистрироваться. Проверьте введённые данные.')
       }
     } finally {
       setIsSubmitting(false)
@@ -51,24 +51,25 @@ export default function RegisterPage() {
     <main className="auth-page">
       <section className="auth-card">
         <Link to="/register" className="brand">
-          <span className="brand-icon"><Activity size={25} /></span>
+          <span className="brand-icon">
+            <Activity size={19} />
+          </span>
           <span>FitTrack</span>
         </Link>
 
         <div className="auth-heading">
-          <p className="eyebrow">GET STARTED</p>
-          <h1>Create your account</h1>
-          <p>Build better habits, one workout at a time.</p>
+          <h1>Регистрация</h1>
+          <p>Создайте аккаунт для учёта тренировок и прогресса.</p>
         </div>
 
         <form onSubmit={handleSubmit} className="auth-form">
-          <label htmlFor="displayName">Full name</label>
+          <label htmlFor="displayName">Имя</label>
           <div className="input-wrapper">
             <User size={18} />
             <input
               id="displayName"
               type="text"
-              placeholder="Your name"
+              placeholder="Ваше имя"
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
               maxLength={100}
@@ -76,7 +77,7 @@ export default function RegisterPage() {
             />
           </div>
 
-          <label htmlFor="email">Email address</label>
+          <label htmlFor="email">Email</label>
           <div className="input-wrapper">
             <Mail size={18} />
             <input
@@ -89,13 +90,13 @@ export default function RegisterPage() {
             />
           </div>
 
-          <label htmlFor="password">Password</label>
+          <label htmlFor="password">Пароль</label>
           <div className="input-wrapper">
             <Lock size={18} />
             <input
               id="password"
               type="password"
-              placeholder="At least 8 characters"
+              placeholder="Минимум 8 символов"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               minLength={8}
@@ -107,12 +108,12 @@ export default function RegisterPage() {
           {error && <div className="form-error">{error}</div>}
 
           <button className="primary-button" disabled={isSubmitting}>
-            {isSubmitting ? 'Creating account...' : 'Create account'}
+            {isSubmitting ? 'Создание...' : 'Создать аккаунт'}
           </button>
         </form>
 
         <p className="auth-footer">
-          Already have an account? <Link to="/login">Sign in</Link>
+          Уже есть аккаунт? <Link to="/login">Войти</Link>
         </p>
       </section>
     </main>
